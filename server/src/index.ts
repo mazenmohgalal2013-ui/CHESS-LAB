@@ -79,6 +79,8 @@ app.post('/api/analyze', auth, async (req, res) => {
   const lines: string[] = [];
   let timer: NodeJS.Timeout;
   let finished = false;
+  let uciReady = false;
+  let isReady = false;
   const finish = () => {
     if (finished) return;
     finished = true;
@@ -111,14 +113,21 @@ app.post('/api/analyze', auth, async (req, res) => {
   engine.stdout.on('data', chunk => {
     for (const line of chunk.split(/\r?\n/).filter(Boolean)) {
       lines.push(line);
+      if (line === 'uciok') uciReady = true;
+      if (line === 'readyok') {
+        isReady = true;
+        if (uciReady) {
+          engine.stdin.write(`position fen ${parsed.data.fen}\n`);
+          engine.stdin.write(`go depth ${parsed.data.depth}\n`);
+        }
+      }
       if (line.startsWith('bestmove ')) finish();
     }
   });
   engine.stdin.write('uci\n');
   engine.stdin.write('setoption name Threads value 2\n');
   engine.stdin.write(`setoption name MultiPV value ${parsed.data.multipv}\n`);
-  engine.stdin.write(`position fen ${parsed.data.fen}\n`);
-  engine.stdin.write(`go depth ${parsed.data.depth}\n`);
+  engine.stdin.write('isready\n');
   timer = setTimeout(finish, 30_000);
 });
 

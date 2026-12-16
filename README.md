@@ -17,7 +17,7 @@ Chess Lab is an Expo/React Native Android application for Chess.com game review,
 
 ## Not yet included by this repository build
 
-- A tested native Stockfish binary in the Android package
+- A tested Stockfish 17 Android binary inside the native package
 - A hosted PostgreSQL deployment
 - A completed adaptive-puzzle database
 - Verified leaderboard and rating data
@@ -69,6 +69,13 @@ Health check:
 ```bash
 curl http://localhost:8787/api/health
 ```
+
+Development environment verification:
+
+- Stockfish 16 binary: `/usr/games/stockfish`
+- UCI smoke test passed
+- `/api/health` reports the configured engine
+- Authenticated `/api/analyze` returned Multi-PV lines at depth 8
 
 The `/api/analyze` endpoint requires a JWT. It accepts `{ fen, depth, multipv }`.
 

@@ -15,21 +15,14 @@ export async function fetchChessComGames(username: string, signal?: AbortSignal)
 
   const profile = await fetch(`https://api.chess.com/pub/player/${clean}`, { signal });
   if (!profile.ok) throw new Error(profile.status === 404 ? 'Chess.com player not found' : 'Chess.com is unavailable');
+  const archivesResponse = await fetch(`https://api.chess.com/pub/player/${clean}/games/archives`, { signal });
+  if (!archivesResponse.ok) throw new Error('Could not retrieve the published game archive list');
+  const archives = await archivesResponse.json() as { archives?: string[] };
+  if (!archives.archives?.length) return [];
 
-  const now = new Date();
-  const months = [
-    [now.getUTCFullYear(), now.getUTCMonth() + 1],
-  ];
-  for (let i = 1; i < 3; i += 1) {
-    const date = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
-    months.push([date.getUTCFullYear(), date.getUTCMonth() + 1]);
-  }
-
-  const responses = await Promise.all(months.map(async ([year, month]) => {
-    const monthValue = String(month).padStart(2, '0');
-    const response = await fetch(`https://api.chess.com/pub/player/${clean}/games/${year}/${monthValue}`, { signal });
-    if (response.status === 404) return [] as ChessComGame[];
-    if (!response.ok) throw new Error('Could not retrieve the player game history');
+  const responses = await Promise.all(archives.archives.map(async (archiveUrl) => {
+    const response = await fetch(archiveUrl, { signal });
+    if (!response.ok) throw new Error('Could not retrieve a month of published games');
     const body = await response.json();
     return (body.games ?? []) as ChessComGame[];
   }));
