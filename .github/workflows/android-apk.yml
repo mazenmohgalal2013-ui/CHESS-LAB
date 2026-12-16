@@ -38,14 +38,14 @@ jobs:
       - name: Generate Android project
         run: npx expo prebuild --platform android --non-interactive
 
-      - name: Build installable debug APK
+      - name: Build installable release APK for Android phones
         working-directory: android
-        run: ./gradlew --no-daemon assembleDebug
+        run: ./gradlew --no-daemon assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: chess-lab-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: chess-lab-android-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30

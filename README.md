@@ -81,17 +81,17 @@ The `/api/analyze` endpoint requires a JWT. It accepts `{ fen, depth, multipv }`
 
 ## Android APK build
 
-Pushing to `main` or manually starting **Android APK** in GitHub Actions builds an installable debug APK. Download the `chess-lab-debug-apk` artifact from the completed workflow run. No EAS account or signing secret is needed for this debug APK.
+Pushing to `main` or manually starting **Android APK** in GitHub Actions builds an installable release APK for ARM64 and ARMv7 Android phones. Download the `chess-lab-android-apk` artifact from the completed workflow run. It is signed with the generated debug key for sideload testing; configure a private release keystore before store distribution. No EAS account is needed.
 
 To build locally in an Android SDK environment:
 
 ```bash
-npx expo prebuild --platform android --non-interactive
+npx expo prebuild --platform android
 cd android
-./gradlew assembleDebug
+./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
 ```
 
-The output is `android/app/build/outputs/apk/debug/app-debug.apk`. This debug APK connects to the configured analysis API; it does not embed Stockfish in the app. A production-signed release needs a signing key and a separately verified Stockfish 17 Android distribution.
+The output is `android/app/build/outputs/apk/release/app-release.apk`. This APK connects to the configured analysis API; it does not embed Stockfish in the app. A production-signed release needs a private signing key and a separately verified Stockfish 17 Android distribution.
 
 ## Tests
 
