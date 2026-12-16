@@ -4,6 +4,7 @@
     "slug": "CHESS-LAB",
     "version": "1.0.0",
     "scheme": "chesslab",
+    "userInterfaceStyle": "dark",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -11,6 +12,7 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.chesslab.mobile",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",

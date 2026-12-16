@@ -81,15 +81,17 @@ The `/api/analyze` endpoint requires a JWT. It accepts `{ fen, depth, multipv }`
 
 ## Android APK build
 
-This repository includes an EAS preview profile that requests APK output:
+Pushing to `main` or manually starting **Android APK** in GitHub Actions builds an installable debug APK. Download the `chess-lab-debug-apk` artifact from the completed workflow run. No EAS account or signing secret is needed for this debug APK.
+
+To build locally in an Android SDK environment:
 
 ```bash
-npx eas-cli@latest login
-npx eas-cli@latest build:configure
-npx eas-cli@latest build --platform android --profile preview
+npx expo prebuild --platform android --non-interactive
+cd android
+./gradlew assembleDebug
 ```
 
-Build the final APK only after the Stockfish Android packaging and native verification requirements are implemented. EAS builds require an Expo account and network access.
+The output is `android/app/build/outputs/apk/debug/app-debug.apk`. This debug APK connects to the configured analysis API; it does not embed Stockfish in the app. A production-signed release needs a signing key and a separately verified Stockfish 17 Android distribution.
 
 ## Tests
 
